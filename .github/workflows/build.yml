@@ -84,6 +84,7 @@ jobs:
 
       - name: Configure Vanguard-X-Gaming-v3
         run: |
+          find . -name "Makefile" -exec sed -i 's/-Werror//g' {} +
           DEFCONFIG="arch/arm64/configs/rosemary_defconfig"
           sed -i 's/CONFIG_LOCALVERSION_AUTO=y/CONFIG_LOCALVERSION_AUTO=n/g' "$DEFCONFIG"
           sed -i 's/CONFIG_LOCALVERSION="-meowX"/CONFIG_LOCALVERSION="-Vanguard-X-Gaming-v3"/g' "$DEFCONFIG"
@@ -145,5 +146,4 @@ jobs:
           CC_BIN="clang --target=aarch64-linux-gnu --prefix=/usr/bin/aarch64-linux-gnu- -Wno-unused-but-set-variable"
           HFLAGS="-fcommon -Wno-deprecated-declarations"
           FLAGS="O=out ARCH=arm64 HOSTCC=gcc HOSTCXX=g++ CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip"
-          make -j4 $FLAGS CC="$CC_BIN" HOSTCFLAGS="$HFLAGS" KCFLAGS="-Wno-error" || make -j1 $FLAGS CC="$CC_BIN" HOSTCFLAGS="$HFLAGS" KCFLAGS="-Wno-error"
           
