@@ -1,0 +1,140 @@
+name: Build meowX Gaming 1.0.5 Kernel
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout meowX Source (13.0 R-Vendor Base)
+        uses: actions/checkout@v4
+        with:
+          ref: '13.0'
+          depth: 1
+
+      - name: Install Build Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential ccache curl flex git libelf-dev libssl-dev python3 unzip zip wget zstd
+
+      - name: Download Neutron Clang 18
+        run: |
+          mkdir -p clang && cd clang
+          curl -LO "https://github.com"
+          tar --use-compress-program=unzstd -xf neutron-clang-05012024.tar.zst
+          rm -f neutron-clang-05012024.tar.zst
+
+      - name: Integrate Latest KernelSU-Next
+        run: |
+          curl -LSs "https://githubusercontent.com" | bash -s next
+
+      - name: Set Kernel Name & Append New Features Only
+        run: |
+          DEFCONFIG="arch/arm64/configs/rosemary_defconfig"
+          sed -i 's/CONFIG_LOCALVERSION_AUTO=y/CONFIG_LOCALVERSION_AUTO=n/g' "$DEFCONFIG"
+          sed -i 's/CONFIG_LOCALVERSION="-meowX"/CONFIG_LOCALVERSION="-meowX-Gaming-1.0.5"/g' "$DEFCONFIG"
+          sed -i 's/# CONFIG_CRYPTO_HW is not set/CONFIG_CRYPTO_HW=y/g' "$DEFCONFIG"
+
+          cat << 'EOF' >> "$DEFCONFIG"
+          # KernelSU-Next
+          CONFIG_KSU=y
+
+          # Kernel-Space WireGuard & TCP BBR
+          CONFIG_WIREGUARD=y
+          CONFIG_TCP_CONG_BBR=y
+          CONFIG_NET_SCH_FQ=y
+          CONFIG_NET_SCH_FQ_CODEL=y
+          CONFIG_DEFAULT_BBR=y
+          CONFIG_DEFAULT_TCP_CONG="bbr"
+          CONFIG_NETFILTER_XT_TARGET_HL=y
+          CONFIG_IP_NF_TARGET_TTL=y
+
+          # 1000Hz Timer & Deadline I/O
+          CONFIG_HZ_1000=y
+          CONFIG_IOSCHED_DEADLINE=y
+          CONFIG_DEFAULT_DEADLINE=y
+          CONFIG_DEFAULT_IOSCHED="deadline"
+
+          # Modern ZSTD ZRAM Compression
+          CONFIG_CRYPTO_ZSTD=y
+          CONFIG_ZSTD_COMPRESS=y
+          CONFIG_ZSTD_DECOMPRESS=y
+          CONFIG_ZRAM_DEF_COMP_ZSTD=y
+          CONFIG_ZRAM_DEF_COMP="zstd"
+
+          # ARMv8 Hardware Crypto Acceleration
+          CONFIG_ARM64_CRYPTO=y
+          CONFIG_CRYPTO_SHA256_ARM64=y
+          CONFIG_CRYPTO_SHA2_ARM64_CE=y
+          CONFIG_CRYPTO_AES_ARM64_CE=y
+          CONFIG_CRYPTO_AES_ARM64_CE_CCM=y
+          CONFIG_CRYPTO_AES_ARM64_CE_BLK=y
+          CONFIG_CRYPTO_GHASH_ARM64_CE=y
+          EOF
+
+      - name: Compile Kernel with Neutron Clang 18 & LLD
+        run: |
+          export PATH="$PWD/clang/bin:$PATH"
+          export ARCH=arm64
+          export SUBARCH=arm64
+          export KBUILD_BUILD_USER="BuSter"
+          export KBUILD_BUILD_HOST="meowX-Base-agostino64"
+          make O=out ARCH=arm64 rosemary_defconfig
+          make -j$(nproc --all) O=out \
+            ARCH=arm64 \
+            CC=clang \
+            CLANG_TRIPLE=aarch64-linux-gnu- \
+            CROSS_COMPILE=aarch64-linux-gnu- \
+            CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
+            LD=ld.lld \
+            AR=llvm-ar \
+            NM=llvm-nm \
+            OBJCOPY=llvm-objcopy \
+            OBJDUMP=llvm-objdump \
+            STRIP=llvm-strip
+
+      - name: Package Flashable AnyKernel3 ZIP with Credits
+        run: |
+          git clone --depth=1 https://github.com AnyKernel3
+          rm -rf AnyKernel3/.git AnyKernel3/README.md AnyKernel3/modules AnyKernel3/patch AnyKernel3/ramdisk
+          cat << 'EOF' > AnyKernel3/anykernel.sh
+          # AnyKernel3 Ramdisk Mod Script
+          # osm0sis @ xda-developers
+
+          properties() { '
+          kernel.string=meowX Gaming 1.0.5 (Based on agostino64 | Remod by BuSter)
+          do.devicecheck=0
+          do.modules=0
+          do.systemless=1
+          do.cleanup=1
+          do.cleanuponabort=0
+          device.name1=rosemary
+          device.name2=secret
+          device.name3=maltose
+          '; }
+
+          block=/dev/block/by-name/boot;
+          is_slot_device=1;
+          ramdisk_compression=auto;
+
+          . tools/ak3-core.sh;
+
+          ui_print "******************************************";
+          ui_print "  meowX Gaming 1.0.5 (R-Vendor)           ";
+          ui_print "  Based on agostino64 | Remod by BuSter   ";
+          ui_print "******************************************";
+
+          dump_boot;
+          write_boot;
+          EOF
+          cp out/arch/arm64/boot/Image.gz-dtb AnyKernel3/
+          [ -f out/arch/arm64/boot/dtbo.img ] && cp out/arch/arm64/boot/dtbo.img AnyKernel3/
+          cd AnyKernel3 && zip -r9 ../meowX-Gaming-1.0.5-BuSter.zip *
+
+      - name: Upload Flashable Kernel Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: meowX-Gaming-1.0.5-BuSter
+          path: meowX-Gaming-1.0.5-BuSter.zip
+          
