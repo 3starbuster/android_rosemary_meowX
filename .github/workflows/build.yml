@@ -137,5 +137,5 @@ jobs:
           export KBUILD_BUILD_USER="BuSter"
           export KBUILD_BUILD_HOST="meowX-Base-agostino64"
           make O=out ARCH=arm64 rosemary_defconfig
-          make -j$(nproc --all) O=out ARCH=arm64 CC="clang --target=aarch64-linux-gnu --prefix=/usr/bin/aarch64-linux-gnu-" HOSTCC=gcc HOSTCXX=g++ HOSTCFLAGS="-fcommon -Wno-deprecated-declarations" KCFLAGS="-Wno-error -Wno-implicit-function-declaration -Wno-int-conversion -Wno-incompatible-function-pointer-types -Wno-incompatible-pointer-types" CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip
+          set -o pipefail
           
