@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
     
-     - name: Checkout meowX Source (13.0 R-Vendor Base)
+      - name: Checkout meowX Source (13.0 R-Vendor Base)
         uses: actions/checkout@v4
         with:
           ref: '13.0'
@@ -32,7 +32,7 @@ jobs:
 
       - name: Integrate Latest KernelSU-Next
         run: |
-          H="https://githubusercontent.com"
+           H="https://githubusercontent.com
        P="rifsxd/KernelSU-Next/next/kernel/setup.sh"
        curl -LSs "https://${H}/${P}" | bash -s next
 
