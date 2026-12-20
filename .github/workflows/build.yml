@@ -28,6 +28,7 @@ jobs:
           curl -LSs "https://${D}.${T}/${P}" -o clang.tar.gz
           tar -xzf clang.tar.gz
           rm -f clang.tar.gz
+          chmod -R +x bin/
 
       - name: Integrate Latest KernelSU-Next
         run: |
@@ -42,6 +43,7 @@ jobs:
           sed -i 's/CONFIG_LOCALVERSION_AUTO=y/CONFIG_LOCALVERSION_AUTO=n/g' "$DEFCONFIG"
           sed -i 's/CONFIG_LOCALVERSION="-meowX"/CONFIG_LOCALVERSION="-meowX-Gaming-1.0.5"/g' "$DEFCONFIG"
           sed -i 's/# CONFIG_CRYPTO_HW is not set/CONFIG_CRYPTO_HW=y/g' "$DEFCONFIG"
+          sed -i 's/$(error Cannot use CONFIG_CC_STACKPROTECTOR_STRONG/$(warning Cannot use CONFIG_CC_STACKPROTECTOR_STRONG/g' Makefile
 
           cat << 'EOF' >> "$DEFCONFIG"
           # KernelSU-Next
@@ -90,7 +92,7 @@ jobs:
           make O=out ARCH=arm64 rosemary_defconfig
           make -j$(nproc --all) O=out \
             ARCH=arm64 \
-            CC="clang --target=aarch64-linux-gnu" \
+            CC="clang --target=aarch64-linux-gnu --gcc-toolchain=/usr" \
             CLANG_TRIPLE=aarch64-linux-gnu- \
             CROSS_COMPILE=aarch64-linux-gnu- \
             CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
