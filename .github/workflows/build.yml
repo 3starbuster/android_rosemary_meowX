@@ -152,6 +152,10 @@ jobs:
           grep -iE "^config CPU_FREQ_GOV_PERFX" drivers/cpufreq/Kconfig | awk '{print "CONFIG_"$2"=y"}' >> "$DEFCONFIG"
 
           cat << 'EOF' >> "$DEFCONFIG"
+          # Disable OpenSSL 3.0 extract-cert build requirement
+          # CONFIG_MODULE_SIG is not set
+          CONFIG_SYSTEM_TRUSTED_KEYS=""
+
           # Latest KernelSU-Next (Manual Hooks Mode)
           CONFIG_KSU=y
           CONFIG_KSU_MANUAL_HOOK=y
@@ -220,14 +224,8 @@ jobs:
             CC="clang --target=aarch64-linux-gnu --prefix=/usr/bin/aarch64-linux-gnu-" \
             HOSTCC=gcc \
             HOSTCXX=g++ \
-            HOSTCFLAGS="-fcommon" \
+            HOSTCFLAGS="-fcommon -Wno-deprecated-declarations" \
             CLANG_TRIPLE=aarch64-linux-gnu- \
             CROSS_COMPILE=aarch64-linux-gnu- \
             CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
-            LD=ld.lld \
-            AR=llvm-ar \
-            NM=llvm-nm \
-            OBJCOPY=llvm-objcopy \
-            OBJDUMP=llvm-objdump \
-            STRIP=llvm-strip
-
+          
