@@ -29,12 +29,12 @@ jobs:
           tar -xzf clang.tar.gz
           rm -f clang.tar.gz
 
-      - name: Integrate Latest KernelSU-Next
+      - name: Integrate KernelSU (v0.9.5 Kprobes - Zero Manual Hooks Needed)
         run: |
           D="raw.githubusercontent"
           T="com"
-          P="KernelSU-Next/KernelSU-Next/next/kernel/setup.sh"
-          curl -LSs "https://${D}.${T}/${P}" | bash -s legacy
+          P="tiann/KernelSU/main/kernel/setup.sh"
+          curl -LSs "https://${D}.${T}/${P}" | bash -s v0.9.5
 
       - name: Set Kernel Name & Append New Features Only
         run: |
@@ -42,10 +42,9 @@ jobs:
           sed -i 's/CONFIG_LOCALVERSION_AUTO=y/CONFIG_LOCALVERSION_AUTO=n/g' "$DEFCONFIG"
           sed -i 's/CONFIG_LOCALVERSION="-meowX"/CONFIG_LOCALVERSION="-meowX-Gaming-1.0.5"/g' "$DEFCONFIG"
           sed -i 's/# CONFIG_CRYPTO_HW is not set/CONFIG_CRYPTO_HW=y/g' "$DEFCONFIG"
-          sed -i 's/>&2 && exit 1/>\&2 || true/g' Makefile
 
           cat << 'EOF' >> "$DEFCONFIG"
-          # KernelSU-Next
+          # KernelSU (Kprobes mode)
           CONFIG_KSU=y
 
           # Kernel-Space WireGuard & TCP BBR
@@ -83,7 +82,7 @@ jobs:
 
       - name: Compile Kernel with AOSP Clang 12.0.5 & LLD
         run: |
-          export PATH="$PWD/clang/bin:$PATH"
+          export PATH="$PWD/clang/bin:/usr/bin:$PATH"
           export LD_LIBRARY_PATH="$PWD/clang/lib64:$LD_LIBRARY_PATH"
           export ARCH=arm64
           export SUBARCH=arm64
@@ -92,9 +91,9 @@ jobs:
           make O=out ARCH=arm64 rosemary_defconfig
           make -j$(nproc --all) O=out \
             ARCH=arm64 \
-            CC=clang \
-            HOSTCC=clang \
-            HOSTCXX=clang++ \
+            CC="clang --target=aarch64-linux-gnu --prefix=/usr/bin/aarch64-linux-gnu-" \
+            HOSTCC=gcc \
+            HOSTCXX=g++ \
             HOSTCFLAGS="-fcommon" \
             CLANG_TRIPLE=aarch64-linux-gnu- \
             CROSS_COMPILE=aarch64-linux-gnu- \
