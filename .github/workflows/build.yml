@@ -73,7 +73,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          find . -name "Makefile" -exec sed -i 's/-Werror\b//g' {} +
           DC="arch/arm64/configs/rosemary_defconfig"
           sed -i 's/CONFIG_LOCALVERSION_AUTO=y/CONFIG_LOCALVERSION_AUTO=n/g; s/CONFIG_LOCALVERSION="-meowX"/CONFIG_LOCALVERSION="-Vanguard-X-Gaming"/g; s/# CONFIG_CRYPTO_HW is not set/CONFIG_CRYPTO_HW=y/g; s/CONFIG_DEFAULT_CUBIC=y/# CONFIG_DEFAULT_CUBIC is not set/g; s/CONFIG_AUDIT=y/# CONFIG_AUDIT is not set/g; s/CONFIG_FTRACE=y/# CONFIG_FTRACE is not set/g; s/CONFIG_CC_STACKPROTECTOR_STRONG=y/CONFIG_CC_STACKPROTECTOR_NONE=y/g' "$DC"
           grep -iE "^config CPU_FREQ_GOV_PERFX" drivers/cpufreq/Kconfig | awk '{print "CONFIG_"$2"=y"}' >> "$DC"
@@ -86,4 +85,4 @@ jobs:
           make -j4 O=out ARCH=arm64 CC="clang --target=aarch64-linux-gnu" HOSTCC=gcc HOSTCXX=g++ HOSTCFLAGS="-fcommon -Wno-deprecated-declarations" CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip 2>&1 | tee build.log || { grep -B 2 -A 5 "error:" build.log; exit 1; }
           gh release delete Vanguard-X-Gaming -y || true
           gh release create Vanguard-X-Gaming out/arch/arm64/boot/Image.gz-dtb --title "Vanguard X Gaming" --notes "Personal Gaming Build by BuSter"
-          
+
