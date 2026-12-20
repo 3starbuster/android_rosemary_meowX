@@ -31,11 +31,12 @@ jobs:
           rm -f neutron-clang-05012024.tar.zst
 
       - name: Integrate Latest KernelSU-Next
-        run: |
-          D="raw.githubusercontent"
-          T="com"
-          P="rifsxd/KernelSU-Next/next/kernel/setup.sh"
-          curl -LSs "https://${D}.${T}/${P}" | bash -s next
+     run: |
+       D="raw.githubusercontent"
+       T="com"
+       P="KernelSU-Next/KernelSU-Next/next/kernel/setup.sh"
+       curl -LSs "https://${D}.${T}/${P}" | bash -s legacy
+       
 
       - name: Set Kernel Name & Append New Features Only
         run: |
