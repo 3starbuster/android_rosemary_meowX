@@ -17,7 +17,7 @@ jobs:
       - name: Install Build Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison build-essential ccache curl flex git libelf-dev libssl-dev python3 python-is-python3 unzip zip wget zstd libtinfo5 libncurses5 binutils-aarch64-linux-gnu binutils-arm-linux-gnueabi gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
+          sudo apt-get install -y bc bison build-essential ccache curl flex git libelf-dev libssl-dev python3 python-is-python3 unzip zip wget zstd binutils-aarch64-linux-gnu binutils-arm-linux-gnueabi gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
 
       - name: Download Neutron Clang 18
         run: |
@@ -28,7 +28,7 @@ jobs:
           curl -fLO "https://${D}.${T}/${P}"
           tar --use-compress-program=unzstd -xf neutron-clang-05012024.tar.zst
           rm -f neutron-clang-05012024.tar.zst
-          
+
       - name: Integrate Latest KernelSU-Next & Apply 4.14 Manual Hooks
         run: |
           D="raw.githubusercontent"
@@ -123,7 +123,7 @@ jobs:
           echo 'CONFIG_CRYPTO_AES_ARM64_CE_BLK=y' >> "$DEFCONFIG"
           echo 'CONFIG_CRYPTO_GHASH_ARM64_CE=y' >> "$DEFCONFIG"
 
-      - name: Compile Vanguard-X-Gaming-v3 with AOSP Clang 18
+      - name: Compile Vanguard-X-Gaming-v3 with Neutron Clang 18
         run: |
           export PATH="$PWD/clang/bin:/usr/bin:$PATH"
           export LD_LIBRARY_PATH="$PWD/clang/lib64:$LD_LIBRARY_PATH"
