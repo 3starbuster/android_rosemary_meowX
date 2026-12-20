@@ -19,15 +19,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y bc bison build-essential ccache curl flex git libelf-dev libssl-dev python3 unzip zip wget zstd binutils-aarch64-linux-gnu binutils-arm-linux-gnueabi
 
-      - name: Download Neutron Clang 18
+      - name: Download AOSP Clang 14 Toolchain
         run: |
           mkdir -p clang && cd clang
-          D="github"
+          D="android.googlesource"
           T="com"
-          P="Neutron-Toolchains/clang-build-catalogue/releases/download/05012024/neutron-clang-05012024.tar.zst"
-          curl -LO "https://${D}.${T}/${P}"
-          tar --use-compress-program=unzstd -xf neutron-clang-05012024.tar.zst
-          rm -f neutron-clang-05012024.tar.zst
+          P="platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android13-release/clang-r450784d.tar.gz"
+          curl -LSs "https://${D}.${T}/${P}" -o clang.tar.gz
+          tar -xzf clang.tar.gz
+          rm -f clang.tar.gz
 
       - name: Integrate Latest KernelSU-Next
         run: |
@@ -80,18 +80,16 @@ jobs:
           CONFIG_CRYPTO_GHASH_ARM64_CE=y
           EOF
 
-      - name: Compile Kernel with Neutron Clang 18 & LLD
+      - name: Compile Kernel with AOSP Clang 14 & LLD
         run: |
           export PATH="$PWD/clang/bin:$PATH"
           export ARCH=arm64
           export SUBARCH=arm64
           export KBUILD_BUILD_USER="BuSter"
           export KBUILD_BUILD_HOST="meowX-Base-agostino64"
-          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 rosemary_defconfig
+          make O=out ARCH=arm64 rosemary_defconfig
           make -j$(nproc --all) O=out \
             ARCH=arm64 \
-            LLVM=1 \
-            LLVM_IAS=1 \
             CC=clang \
             CLANG_TRIPLE=aarch64-linux-gnu- \
             CROSS_COMPILE=aarch64-linux-gnu- \
