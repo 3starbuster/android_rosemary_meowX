@@ -24,8 +24,8 @@ jobs:
           mkdir -p clang && cd clang
           D="android.googlesource"
           T="com"
-          P="platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android14-release/clang-r510928.tar.gz"
-          curl -LSs "https://${D}.${T}/${P}" -o clang.tar.gz
+          P="platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/clang-r510928.tar.gz"
+          curl -fLSs "https://${D}.${T}/${P}" -o clang.tar.gz
           tar -xzf clang.tar.gz
           rm -f clang.tar.gz
 
