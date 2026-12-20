@@ -82,7 +82,7 @@ jobs:
           export ARCH=arm64 SUBARCH=arm64 KBUILD_BUILD_USER="BuSter" KBUILD_BUILD_HOST="meowX-Base-agostino64"
           make O=out ARCH=arm64 rosemary_defconfig
           set -o pipefail
-          make -j4 O=out ARCH=arm64 CC="clang --target=aarch64-linux-gnu" HOSTCC=gcc HOSTCXX=g++ HOSTCFLAGS="-fcommon -Wno-deprecated-declarations" CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip 2>&1 | tee build.log || { grep -B 2 -A 5 "error:" build.log; exit 1; }
+          make -j4 O=out ARCH=arm64 CC="clang --target=aarch64-linux-gnu --prefix=/usr/bin/aarch64-linux-gnu-" HOSTCC=gcc HOSTCXX=g++ HOSTCFLAGS="-fcommon -Wno-deprecated-declarations" CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip 2>&1 | tee build.log || { grep -B 2 -A 5 "error:" build.log; exit 1; }
           gh release delete Vanguard-X-Gaming -y || true
           gh release create Vanguard-X-Gaming out/arch/arm64/boot/Image.gz-dtb --title "Vanguard X Gaming" --notes "Personal Gaming Build by BuSter"
-
+          
