@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout meowX Source (13.0 R-Vendor Base)
         uses: actions/checkout@v4
@@ -92,6 +92,8 @@ jobs:
           make -j$(nproc --all) O=out \
             ARCH=arm64 \
             CC=clang \
+            HOSTCC=clang \
+            HOSTLD=ld.lld \
             CLANG_TRIPLE=aarch64-linux-gnu- \
             CROSS_COMPILE=aarch64-linux-gnu- \
             CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
@@ -148,3 +150,4 @@ jobs:
         with:
           name: meowX-Gaming-1.0.5-BuSter
           path: meowX-Gaming-1.0.5-BuSter.zip
+          
