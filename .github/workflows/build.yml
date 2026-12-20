@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout meowX Source (13.0 R-Vendor Base)
         uses: actions/checkout@v4
@@ -19,12 +19,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y bc bison build-essential ccache curl flex git libelf-dev libssl-dev python3 unzip zip wget zstd binutils-aarch64-linux-gnu binutils-arm-linux-gnueabi gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
 
-      - name: Download AOSP Clang 14 Toolchain
+      - name: Download AOSP Clang 12.0.5 (agostino64 Toolchain)
         run: |
           mkdir -p clang && cd clang
           D="android.googlesource"
           T="com"
-          P="platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android13-release/clang-r450784d.tar.gz"
+          P="platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android12-release/clang-r416183b.tar.gz"
           curl -LSs "https://${D}.${T}/${P}" -o clang.tar.gz
           tar -xzf clang.tar.gz
           rm -f clang.tar.gz
@@ -80,7 +80,7 @@ jobs:
           CONFIG_CRYPTO_GHASH_ARM64_CE=y
           EOF
 
-      - name: Compile Kernel with AOSP Clang 14 & LLD
+      - name: Compile Kernel with AOSP Clang 12.0.5 & LLD
         run: |
           export PATH="$PWD/clang/bin:$PATH"
           export ARCH=arm64
@@ -90,7 +90,7 @@ jobs:
           make O=out ARCH=arm64 rosemary_defconfig
           make -j$(nproc --all) O=out \
             ARCH=arm64 \
-            CC=clang \
+            CC="clang --target=aarch64-linux-gnu" \
             CLANG_TRIPLE=aarch64-linux-gnu- \
             CROSS_COMPILE=aarch64-linux-gnu- \
             CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
