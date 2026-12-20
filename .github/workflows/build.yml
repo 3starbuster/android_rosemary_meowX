@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout meowX Source (13.0 R-Vendor Base)
         uses: actions/checkout@v4
