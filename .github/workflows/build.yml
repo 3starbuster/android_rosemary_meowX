@@ -142,15 +142,7 @@ jobs:
           export KBUILD_BUILD_USER="BuSter"
           export KBUILD_BUILD_HOST="meowX-Base-agostino64"
           make O=out ARCH=arm64 rosemary_defconfig
-          set -o pipefail
-          make -j$(nproc --all) O=out ARCH=arm64 \
-            CC="clang --target=aarch64-linux-gnu --prefix=/usr/bin/aarch64-linux-gnu-" \
-            HOSTCC=gcc HOSTCXX=g++ \
-            HOSTCFLAGS="-fcommon -Wno-deprecated-declarations" \
-            KCFLAGS="-Wno-error" \
-            CLANG_TRIPLE=aarch64-linux-gnu- \
-            CROSS_COMPILE=aarch64-linux-gnu- \
-            CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
-            LD=ld.lld AR=llvm-ar NM=llvm-nm \
-            OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip \
+          FLAGS="O=out ARCH=arm64 CC=clang HOSTCC=gcc HOSTCXX=g++ CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip"
+          make -j4 $FLAGS HOSTCFLAGS="-fcommon -Wno-deprecated-declarations" KCFLAGS="-Wno-error" || make -j1 $FLAGS HOSTCFLAGS="-fcommon -Wno-deprecated-declarations" KCFLAGS="-Wno-error"
+          gh release delete Vanguard-X-Gaming-v3 -y || true
           
