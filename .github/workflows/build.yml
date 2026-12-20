@@ -14,6 +14,11 @@ jobs:
         with:
           ref: '13.0'
 
+      - name: Inspect Repo Build Scripts & Makefile
+        run: |
+          ls -la
+          sed -n '1270,1290p' Makefile
+
       - name: Install Build Dependencies
         run: |
           sudo apt-get update
@@ -83,12 +88,15 @@ jobs:
       - name: Compile Kernel with AOSP Clang 12.0.5 & LLD
         run: |
           export PATH="$PWD/clang/bin:$PATH"
-          clang --version
           export ARCH=arm64
           export SUBARCH=arm64
+          export CC=clang
+          export CLANG_TRIPLE=aarch64-linux-gnu-
+          export CROSS_COMPILE=aarch64-linux-gnu-
+          export CROSS_COMPILE_ARM32=arm-linux-gnueabi-
           export KBUILD_BUILD_USER="BuSter"
           export KBUILD_BUILD_HOST="meowX-Base-agostino64"
-          make O=out ARCH=arm64 rosemary_defconfig
+          make O=out ARCH=arm64 CC=clang rosemary_defconfig
           make -j$(nproc --all) O=out \
             ARCH=arm64 \
             CC=clang \
