@@ -68,6 +68,7 @@ jobs:
           P="wireguard-linux-compat"
           git clone --depth=1 "https://${D}.${T}/${P}" wg-compat
           ./wg-compat/kernel-tree-scripts/create-patch.sh | patch -p1 && rm -rf wg-compat
+          sed -i '/skb_mark_not_on_list/,/^}/d' net/wireguard/compat/compat.h
 
       - name: Configure & Build Vanguard-X-Gaming
         env:
