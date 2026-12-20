@@ -136,5 +136,5 @@ jobs:
 
       - name: Upload Vanguard-X-Gaming-v3 Image.gz-dtb Artifact
         uses: actions/upload-artifact@v4
-        with:
+        env:
         
