@@ -31,12 +31,11 @@ jobs:
           rm -f neutron-clang-05012024.tar.zst
 
       - name: Integrate Latest KernelSU-Next
-     run: |
-       D="raw.githubusercontent"
-       T="com"
-       P="KernelSU-Next/KernelSU-Next/next/kernel/setup.sh"
-       curl -LSs "https://${D}.${T}/${P}" | bash -s legacy
-       
+        run: |
+          D="raw.githubusercontent"
+          T="com"
+          P="KernelSU-Next/KernelSU-Next/next/kernel/setup.sh"
+          curl -LSs "https://${D}.${T}/${P}" | bash -s legacy
 
       - name: Set Kernel Name & Append New Features Only
         run: |
@@ -149,4 +148,3 @@ jobs:
         with:
           name: meowX-Gaming-1.0.5-BuSter
           path: meowX-Gaming-1.0.5-BuSter.zip
-          
