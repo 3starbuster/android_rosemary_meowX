@@ -80,9 +80,7 @@ jobs:
           export LD_LIBRARY_PATH="$PWD/clang/lib64:$LD_LIBRARY_PATH"
           export ARCH=arm64 SUBARCH=arm64 KBUILD_BUILD_USER="BuSter" KBUILD_BUILD_HOST="meowX-Base-agostino64"
           make O=out ARCH=arm64 rosemary_defconfig
-          CC_BIN="clang --target=aarch64-linux-gnu --prefix=/usr/bin/aarch64-linux-gnu- -Wno-unused-but-set-variable"
-          FLAGS="O=out ARCH=arm64 HOSTCC=gcc HOSTCXX=g++ CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip"
-          make -j4 $FLAGS CC="$CC_BIN" HOSTCFLAGS="-fcommon -Wno-deprecated-declarations" KCFLAGS="-Wno-error" || make -j1 $FLAGS CC="$CC_BIN" HOSTCFLAGS="-fcommon -Wno-deprecated-declarations" KCFLAGS="-Wno-error"
+          make -j4 O=out ARCH=arm64 CC="clang --target=aarch64-linux-gnu --prefix=/usr/bin/aarch64-linux-gnu-" HOSTCC=gcc HOSTCXX=g++ HOSTCFLAGS="-fcommon -Wno-deprecated-declarations" KCFLAGS="-Wno-error" CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip
           gh release delete Vanguard-X-Gaming-v3 -y || true
           gh release create Vanguard-X-Gaming-v3 out/arch/arm64/boot/Image.gz-dtb --title "Vanguard X Gaming v3" --notes "Built by BuSter"
           
