@@ -1,6 +1,8 @@
 name: Build meowX Gaming 1.0.5 Kernel
 
 on:
+  push:
+    branches: [ '13.0' ]
   workflow_dispatch:
 
 jobs:
@@ -30,8 +32,8 @@ jobs:
       - name: Integrate Latest KernelSU-Next
         run: |
           H="https://githubusercontent.com"
-          P="rifsxd/KernelSU-Next/next/kernel/setup.sh"
-          curl -LSs "https://${H}/${P}" | bash -s next
+       P="rifsxd/KernelSU-Next/next/kernel/setup.sh"
+       curl -LSs "https://${H}/${P}" | bash -s next
 
       - name: Set Kernel Name & Append New Features Only
         run: |
