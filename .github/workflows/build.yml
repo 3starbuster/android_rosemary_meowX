@@ -9,7 +9,6 @@ jobs:
   build:
     runs-on: ubuntu-22.04
     steps:
-    
       - name: Checkout meowX Source (13.0 R-Vendor Base)
         uses: actions/checkout@v4
         with:
@@ -24,17 +23,19 @@ jobs:
       - name: Download Neutron Clang 18
         run: |
           mkdir -p clang && cd clang
-          H="github.com"
+          D="github"
+          T="com"
           P="Neutron-Toolchains/clang-build-catalogue/releases/download/05012024/neutron-clang-05012024.tar.zst"
-          curl -LO "https://${H}/${P}"
+          curl -LO "https://${D}.${T}/${P}"
           tar --use-compress-program=unzstd -xf neutron-clang-05012024.tar.zst
           rm -f neutron-clang-05012024.tar.zst
 
       - name: Integrate Latest KernelSU-Next
         run: |
-           H="https://githubusercontent.com
-       P="rifsxd/KernelSU-Next/next/kernel/setup.sh"
-       curl -LSs "https://${H}/${P}" | bash -s next
+          D="raw.githubusercontent"
+          T="com"
+          P="rifsxd/KernelSU-Next/next/kernel/setup.sh"
+          curl -LSs "https://${D}.${T}/${P}" | bash -s next
 
       - name: Set Kernel Name & Append New Features Only
         run: |
@@ -103,9 +104,10 @@ jobs:
 
       - name: Package Flashable AnyKernel3 ZIP with Credits
         run: |
-          H="github.com"
+          D="github"
+          T="com"
           P="osm0sis/AnyKernel3.git"
-          git clone --depth=1 "https://${H}/${P}" AnyKernel3
+          git clone --depth=1 "https://${D}.${T}/${P}" AnyKernel3
           rm -rf AnyKernel3/.git AnyKernel3/README.md AnyKernel3/modules AnyKernel3/patch AnyKernel3/ramdisk
           cat << 'EOF' > AnyKernel3/anykernel.sh
           # AnyKernel3 Ramdisk Mod Script
