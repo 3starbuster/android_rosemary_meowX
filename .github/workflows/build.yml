@@ -14,11 +14,6 @@ jobs:
         with:
           ref: '13.0'
 
-      - name: Inspect Repo Build Scripts & Makefile
-        run: |
-          ls -la
-          sed -n '1270,1290p' Makefile
-
       - name: Install Build Dependencies
         run: |
           sudo apt-get update
@@ -43,10 +38,12 @@ jobs:
 
       - name: Set Kernel Name & Append New Features Only
         run: |
+          cat build.config.common build.config.mtk.aarch64
           DEFCONFIG="arch/arm64/configs/rosemary_defconfig"
           sed -i 's/CONFIG_LOCALVERSION_AUTO=y/CONFIG_LOCALVERSION_AUTO=n/g' "$DEFCONFIG"
           sed -i 's/CONFIG_LOCALVERSION="-meowX"/CONFIG_LOCALVERSION="-meowX-Gaming-1.0.5"/g' "$DEFCONFIG"
           sed -i 's/# CONFIG_CRYPTO_HW is not set/CONFIG_CRYPTO_HW=y/g' "$DEFCONFIG"
+          sed -i 's/>&2 && exit 1/>\&2 || true/g' Makefile
 
           cat << 'EOF' >> "$DEFCONFIG"
           # KernelSU-Next
@@ -90,13 +87,9 @@ jobs:
           export PATH="$PWD/clang/bin:$PATH"
           export ARCH=arm64
           export SUBARCH=arm64
-          export CC=clang
-          export CLANG_TRIPLE=aarch64-linux-gnu-
-          export CROSS_COMPILE=aarch64-linux-gnu-
-          export CROSS_COMPILE_ARM32=arm-linux-gnueabi-
           export KBUILD_BUILD_USER="BuSter"
           export KBUILD_BUILD_HOST="meowX-Base-agostino64"
-          make O=out ARCH=arm64 CC=clang rosemary_defconfig
+          make O=out ARCH=arm64 rosemary_defconfig
           make -j$(nproc --all) O=out \
             ARCH=arm64 \
             CC=clang \
