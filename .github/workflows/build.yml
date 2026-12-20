@@ -20,15 +20,20 @@ jobs:
       - name: Install Build Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison build-essential ccache curl flex git libelf-dev libssl-dev python3 python-is-python3 unzip zip wget zstd binutils-aarch64-linux-gnu binutils-arm-linux-gnueabi gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
+          sudo apt-get install -y bc bison build-essential ccache curl \
+            flex git libelf-dev libssl-dev python3 python-is-python3 \
+            unzip zip wget zstd binutils-aarch64-linux-gnu \
+            binutils-arm-linux-gnueabi gcc-aarch64-linux-gnu \
+            gcc-arm-linux-gnueabi
 
       - name: Download Neutron Clang 18
         run: |
           mkdir -p clang && cd clang
           D="github"
           T="com"
-          P="Neutron-Toolchains/clang-build-catalogue/releases/download/05012024/neutron-clang-05012024.tar.zst"
-          curl -fLO "https://${D}.${T}/${P}"
+          R="Neutron-Toolchains/clang-build-catalogue/releases/download"
+          F="05012024/neutron-clang-05012024.tar.zst"
+          curl -fLO "https://${D}.${T}/${R}/${F}"
           tar --use-compress-program=unzstd -xf neutron-clang-05012024.tar.zst
           rm -f neutron-clang-05012024.tar.zst
 
@@ -47,8 +52,8 @@ jobs:
                   return
               if target not in content:
                   raise RuntimeError(f"Target not found in {path}: {target}")
-              replacement = (inject + "\n" + target) if before else (target + "\n" + inject)
-              content = content.replace(target, replacement, 1)
+              rep = (inject + "\n" + target) if before else (target + "\n" + inject)
+              content = content.replace(target, rep, 1)
               with open(path, 'w') as f:
                   f.write(content)
 
@@ -138,4 +143,11 @@ jobs:
           export KBUILD_BUILD_HOST="meowX-Base-agostino64"
           make O=out ARCH=arm64 rosemary_defconfig
           set -o pipefail
+          make -j$(nproc --all) O=out ARCH=arm64 \
+            CC="clang --target=aarch64-linux-gnu --prefix=/usr/bin/aarch64-linux-gnu-" \
+            HOSTCC=gcc HOSTCXX=g++ \
+            HOSTCFLAGS="-fcommon -Wno-deprecated-declarations" \
+            KCFLAGS="-Wno-error -Wno-implicit-function-declaration -Wno-int-conversion -Wno-incompatible-function-pointer-types -Wno-incompatible-pointer-types" \
+            CLANG_TRIPLE=aarch64-linux-gnu- \
+            CROSS_COMPILE=aarch64-linux-gnu- \
           
