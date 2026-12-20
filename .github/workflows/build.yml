@@ -1,4 +1,4 @@
-name: Build meowX Gaming 1.0.5 Kernel
+name: Build Vanguard X Gaming v3
 
 on:
   push:
@@ -29,26 +29,151 @@ jobs:
           tar -xzf clang.tar.gz
           rm -f clang.tar.gz
 
-      - name: Integrate KernelSU (v0.9.5 Kprobes - Zero Manual Hooks Needed)
+      - name: Integrate Latest KernelSU-Next & Apply 4.14 Manual Hooks
         run: |
           D="raw.githubusercontent"
           T="com"
-          P="tiann/KernelSU/main/kernel/setup.sh"
-          curl -LSs "https://${D}.${T}/${P}" | bash -s v0.9.5
+          P="KernelSU-Next/KernelSU-Next/next/kernel/setup.sh"
+          curl -LSs "https://${D}.${T}/${P}" | bash -s legacy
 
-      - name: Set Kernel Name & Append New Features Only
+          python3 - << 'EOF'
+          def patch_file(path, marker, target, inject, before=True):
+              with open(path, 'r') as f:
+                  content = f.read()
+              if marker in content:
+                  return
+              if target not in content:
+                  raise RuntimeError(f"Target not found in {path}: {target}")
+              replacement = (inject + "\n" + target) if before else (target + "\n" + inject)
+              content = content.replace(target, replacement, 1)
+              with open(path, 'w') as f:
+                  f.write(content)
+
+          # 1. fs/exec.c
+          patch_file(
+              "fs/exec.c",
+              "ksu_handle_execveat",
+              "static int do_execveat_common(int fd, struct filename *filename,",
+              "#ifdef CONFIG_KSU\nextern bool ksu_execveat_hook __read_mostly;\nextern int ksu_handle_execveat(int *fd, struct filename **filename_ptr, void *argv, void *envp, int *flags);\nextern int ksu_handle_execveat_sucompat(int *fd, struct filename **filename_ptr, void *argv, void *envp, int *flags);\n#endif",
+              before=True
+          )
+          patch_file(
+              "fs/exec.c",
+              "ksu_handle_execveat(&fd",
+              "if (IS_ERR(filename))\n\t\treturn PTR_ERR(filename);",
+              "#ifdef CONFIG_KSU\n\tif (unlikely(ksu_execveat_hook))\n\t\tksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);\n\telse\n\t\tksu_handle_execveat_sucompat(&fd, &filename, &argv, &envp, &flags);\n#endif",
+              before=False
+          )
+
+          # 2. fs/open.c
+          patch_file(
+              "fs/open.c",
+              "ksu_handle_faccessat",
+              "SYSCALL_DEFINE3(faccessat, int, dfd, const char __user *, filename, int, mode)",
+              "#ifdef CONFIG_KSU\nextern int ksu_handle_faccessat(int *dfd, const char __user **filename_user, int *mode, int *flags);\n#endif",
+              before=True
+          )
+          patch_file(
+              "fs/open.c",
+              "ksu_handle_faccessat(&dfd",
+              "SYSCALL_DEFINE3(faccessat, int, dfd, const char __user *, filename, int, mode)\n{",
+              "#ifdef CONFIG_KSU\n\tksu_handle_faccessat(&dfd, &filename, &mode, NULL);\n#endif",
+              before=False
+          )
+
+          # 3. fs/read_write.c
+          patch_file(
+              "fs/read_write.c",
+              "ksu_handle_vfs_read",
+              "ssize_t vfs_read(struct file *file, char __user *buf, size_t count, loff_t *pos)",
+              "#ifdef CONFIG_KSU\nextern bool ksu_vfs_read_hook __read_mostly;\nextern int ksu_handle_vfs_read(struct file **file_ptr, char __user **buf_ptr, size_t *count_ptr, loff_t **pos);\n#endif",
+              before=True
+          )
+          patch_file(
+              "fs/read_write.c",
+              "ksu_handle_vfs_read(&file",
+              "ssize_t vfs_read(struct file *file, char __user *buf, size_t count, loff_t *pos)\n{",
+              "#ifdef CONFIG_KSU\n\tif (unlikely(ksu_vfs_read_hook))\n\t\tksu_handle_vfs_read(&file, &buf, &count, &pos);\n#endif",
+              before=False
+          )
+
+          # 4. fs/stat.c
+          patch_file(
+              "fs/stat.c",
+              "ksu_handle_stat",
+              "int vfs_statx(int dfd, const char __user *filename, int flags,",
+              "#ifdef CONFIG_KSU\nextern int ksu_handle_stat(int *dfd, const char __user **filename_user, int *flags);\n#endif",
+              before=True
+          )
+          patch_file(
+              "fs/stat.c",
+              "ksu_handle_stat(&dfd",
+              "if ((flags & ~(AT_SYMLINK_NOFOLLOW | AT_NO_AUTOMOUNT |",
+              "#ifdef CONFIG_KSU\n\tksu_handle_stat(&dfd, &filename, &flags);\n#endif",
+              before=True
+          )
+
+          # 5. drivers/input/input.c
+          patch_file(
+              "drivers/input/input.c",
+              "ksu_handle_input_handle_event",
+              "static void input_handle_event(struct input_dev *dev,",
+              "#ifdef CONFIG_KSU\nextern bool ksu_input_hook __read_mostly;\nextern int ksu_handle_input_handle_event(unsigned int *type, unsigned int *code, int *value);\n#endif",
+              before=True
+          )
+          patch_file(
+              "drivers/input/input.c",
+              "ksu_handle_input_handle_event(&type",
+              "int disposition = input_get_disposition(dev, type, code, &value);",
+              "#ifdef CONFIG_KSU\n\tif (unlikely(ksu_input_hook))\n\t\tksu_handle_input_handle_event(&type, &code, &value);\n#endif",
+              before=True
+          )
+          print("All 5 KernelSU-Next 4.14 manual hooks injected cleanly!")
+          EOF
+
+      - name: Integrate WireGuard 4.14 Backport
+        run: |
+          D="git.zx2c4"
+          T="com"
+          P="wireguard-linux-compat"
+          git clone --depth=1 "https://${D}.${T}/${P}" wg-compat
+          ./wg-compat/kernel-tree-scripts/create-patch.sh | patch -p1
+          rm -rf wg-compat
+
+      - name: Configure Vanguard-X-Gaming-v3 (Final Feature Set)
         run: |
           DEFCONFIG="arch/arm64/configs/rosemary_defconfig"
           sed -i 's/CONFIG_LOCALVERSION_AUTO=y/CONFIG_LOCALVERSION_AUTO=n/g' "$DEFCONFIG"
-          sed -i 's/CONFIG_LOCALVERSION="-meowX"/CONFIG_LOCALVERSION="-meowX-Gaming-1.0.5"/g' "$DEFCONFIG"
+          sed -i 's/CONFIG_LOCALVERSION="-meowX"/CONFIG_LOCALVERSION="-Vanguard-X-Gaming-v3"/g' "$DEFCONFIG"
           sed -i 's/# CONFIG_CRYPTO_HW is not set/CONFIG_CRYPTO_HW=y/g' "$DEFCONFIG"
+          sed -i 's/CONFIG_DEFAULT_CUBIC=y/# CONFIG_DEFAULT_CUBIC is not set/g' "$DEFCONFIG"
+
+          # Enable perfX from drivers/cpufreq/Kconfig
+          grep -iE "^config CPU_FREQ_GOV_PERFX" drivers/cpufreq/Kconfig | awk '{print "CONFIG_"$2"=y"}' >> "$DEFCONFIG"
 
           cat << 'EOF' >> "$DEFCONFIG"
-          # KernelSU (Kprobes mode)
+          # Latest KernelSU-Next (Manual Hooks Mode)
           CONFIG_KSU=y
+          CONFIG_KSU_MANUAL_HOOK=y
 
-          # Kernel-Space WireGuard & TCP BBR
+          # Keep ONLY the 4 MTK Vest governors: conservative, schedutil, perfX, performance
+          CONFIG_CPU_FREQ_GOV_CONSERVATIVE=y
+          CONFIG_CPU_FREQ_GOV_SCHEDUTIL=y
+          CONFIG_CPU_FREQ_GOV_PERFORMANCE=y
+          # CONFIG_CPU_FREQ_GOV_POWERSAVE is not set
+          # CONFIG_CPU_FREQ_GOV_USERSPACE is not set
+          # CONFIG_CPU_FREQ_GOV_ONDEMAND is not set
+
+          # Keep ONLY deadline (default) and noop I/O schedulers
+          CONFIG_IOSCHED_DEADLINE=y
+          CONFIG_IOSCHED_NOOP=y
+          CONFIG_DEFAULT_DEADLINE=y
+          CONFIG_DEFAULT_IOSCHED="deadline"
+          # CONFIG_IOSCHED_CFQ is not set
+
+          # Kernel-Space WireGuard & True Default TCP BBR
           CONFIG_WIREGUARD=y
+          CONFIG_TCP_CONG_ADVANCED=y
           CONFIG_TCP_CONG_BBR=y
           CONFIG_NET_SCH_FQ=y
           CONFIG_NET_SCH_FQ_CODEL=y
@@ -57,18 +182,18 @@ jobs:
           CONFIG_NETFILTER_XT_TARGET_HL=y
           CONFIG_IP_NF_TARGET_TTL=y
 
-          # 1000Hz Timer & Deadline I/O
+          # Low-Latency 1000Hz Timer & Full Kernel Preemption
           CONFIG_HZ_1000=y
-          CONFIG_IOSCHED_DEADLINE=y
-          CONFIG_DEFAULT_DEADLINE=y
-          CONFIG_DEFAULT_IOSCHED="deadline"
+          CONFIG_PREEMPT=y
 
-          # Modern ZSTD ZRAM Compression
+          # Modern ZSTD ZRAM Compression & Fast Storage
+          CONFIG_ZSMALLOC=y
           CONFIG_CRYPTO_ZSTD=y
           CONFIG_ZSTD_COMPRESS=y
           CONFIG_ZSTD_DECOMPRESS=y
           CONFIG_ZRAM_DEF_COMP_ZSTD=y
           CONFIG_ZRAM_DEF_COMP="zstd"
+          CONFIG_FUSE_FS=y
 
           # ARMv8 Hardware Crypto Acceleration
           CONFIG_ARM64_CRYPTO=y
@@ -80,7 +205,7 @@ jobs:
           CONFIG_CRYPTO_GHASH_ARM64_CE=y
           EOF
 
-      - name: Compile Kernel with AOSP Clang 12.0.5 & LLD
+      - name: Compile Vanguard-X-Gaming-v3 Kernel with AOSP Clang 12.0.5 & LLD
         run: |
           export PATH="$PWD/clang/bin:/usr/bin:$PATH"
           export LD_LIBRARY_PATH="$PWD/clang/lib64:$LD_LIBRARY_PATH"
@@ -89,6 +214,7 @@ jobs:
           export KBUILD_BUILD_USER="BuSter"
           export KBUILD_BUILD_HOST="meowX-Base-agostino64"
           make O=out ARCH=arm64 rosemary_defconfig
+          grep -E "CONFIG_KSU|CONFIG_CPU_FREQ_GOV_|CONFIG_IOSCHED_|CONFIG_WIREGUARD|CONFIG_DEFAULT_BBR|CONFIG_PREEMPT=" out/.config
           make -j$(nproc --all) O=out \
             ARCH=arm64 \
             CC="clang --target=aarch64-linux-gnu --prefix=/usr/bin/aarch64-linux-gnu-" \
@@ -105,50 +231,3 @@ jobs:
             OBJDUMP=llvm-objdump \
             STRIP=llvm-strip
 
-      - name: Package Flashable AnyKernel3 ZIP with Credits
-        run: |
-          D="github"
-          T="com"
-          P="osm0sis/AnyKernel3.git"
-          git clone --depth=1 "https://${D}.${T}/${P}" AnyKernel3
-          rm -rf AnyKernel3/.git AnyKernel3/README.md AnyKernel3/modules AnyKernel3/patch AnyKernel3/ramdisk
-          cat << 'EOF' > AnyKernel3/anykernel.sh
-          # AnyKernel3 Ramdisk Mod Script
-          # osm0sis @ xda-developers
-
-          properties() { '
-          kernel.string=meowX Gaming 1.0.5 (Based on agostino64 | Remod by BuSter)
-          do.devicecheck=0
-          do.modules=0
-          do.systemless=1
-          do.cleanup=1
-          do.cleanuponabort=0
-          device.name1=rosemary
-          device.name2=secret
-          device.name3=maltose
-          '; }
-
-          block=/dev/block/by-name/boot;
-          is_slot_device=1;
-          ramdisk_compression=auto;
-
-          . tools/ak3-core.sh;
-
-          ui_print "******************************************";
-          ui_print "  meowX Gaming 1.0.5 (R-Vendor)           ";
-          ui_print "  Based on agostino64 | Remod by BuSter   ";
-          ui_print "******************************************";
-
-          dump_boot;
-          write_boot;
-          EOF
-          cp out/arch/arm64/boot/Image.gz-dtb AnyKernel3/
-          [ -f out/arch/arm64/boot/dtbo.img ] && cp out/arch/arm64/boot/dtbo.img AnyKernel3/
-          cd AnyKernel3 && zip -r9 ../meowX-Gaming-1.0.5-BuSter.zip *
-
-      - name: Upload Flashable Kernel Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: meowX-Gaming-1.0.5-BuSter
-          path: meowX-Gaming-1.0.5-BuSter.zip
-          
