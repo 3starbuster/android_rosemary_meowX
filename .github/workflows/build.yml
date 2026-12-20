@@ -13,12 +13,11 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: '13.0'
-          depth: 1
 
       - name: Install Build Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison build-essential ccache curl flex git libelf-dev libssl-dev python3 unzip zip wget zstd binutils-aarch64-linux-gnu binutils-arm-linux-gnueabi gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
+          sudo apt-get install -y bc bison build-essential ccache curl flex git libelf-dev libssl-dev python3 unzip zip wget zstd binutils-aarch64-linux-gnu binutils-arm-linux-gnueabi
 
       - name: Download Neutron Clang 18
         run: |
@@ -88,12 +87,12 @@ jobs:
           export SUBARCH=arm64
           export KBUILD_BUILD_USER="BuSter"
           export KBUILD_BUILD_HOST="meowX-Base-agostino64"
-          make O=out ARCH=arm64 rosemary_defconfig
+          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 rosemary_defconfig
           make -j$(nproc --all) O=out \
             ARCH=arm64 \
+            LLVM=1 \
+            LLVM_IAS=1 \
             CC=clang \
-            HOSTCC=clang \
-            HOSTLD=ld.lld \
             CLANG_TRIPLE=aarch64-linux-gnu- \
             CROSS_COMPILE=aarch64-linux-gnu- \
             CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
