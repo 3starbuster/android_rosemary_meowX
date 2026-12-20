@@ -19,16 +19,16 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y bc bison build-essential ccache curl flex git libelf-dev libssl-dev python3 python-is-python3 unzip zip wget zstd libtinfo5 libncurses5 binutils-aarch64-linux-gnu binutils-arm-linux-gnueabi gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
 
-      - name: Download Latest AOSP Clang 18 (r510928)
+      - name: Download Neutron Clang 18
         run: |
           mkdir -p clang && cd clang
-          D="android.googlesource"
+          D="github"
           T="com"
-          P="platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/clang-r510928.tar.gz"
-          curl -fLSs "https://${D}.${T}/${P}" -o clang.tar.gz
-          tar -xzf clang.tar.gz
-          rm -f clang.tar.gz
-
+          P="Neutron-Toolchains/clang-build-catalogue/releases/download/05012024/neutron-clang-05012024.tar.zst"
+          curl -fLO "https://${D}.${T}/${P}"
+          tar --use-compress-program=unzstd -xf neutron-clang-05012024.tar.zst
+          rm -f neutron-clang-05012024.tar.zst
+          
       - name: Integrate Latest KernelSU-Next & Apply 4.14 Manual Hooks
         run: |
           D="raw.githubusercontent"
