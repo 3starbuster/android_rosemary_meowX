@@ -67,7 +67,7 @@ jobs:
           patch_file("fs/stat.c", "ksu_handle_stat(&dfd", "if ((flags & ~(AT_SYMLINK_NOFOLLOW | AT_NO_AUTOMOUNT |", "#ifdef CONFIG_KSU\n\tksu_handle_stat(&dfd, &filename, &flags);\n#endif", before=True)
           patch_file("drivers/input/input.c", "ksu_handle_input_handle_event", "static void input_handle_event(struct input_dev *dev,", "#ifdef CONFIG_KSU\nextern bool ksu_input_hook __read_mostly;\nextern int ksu_handle_input_handle_event(unsigned int *type, unsigned int *code, int *value);\n#endif", before=True)
           patch_file("drivers/input/input.c", "ksu_handle_input_handle_event(&type", "int disposition = input_get_disposition(dev, type, code, &value);", "#ifdef CONFIG_KSU\n\tif (unlikely(ksu_input_hook))\n\t\tksu_handle_input_handle_event(&type, &code, &value);\n#endif", before=True)
-          patch_file("kernel/reboot.c", "ksu_handle_sys_reboot", "SYSCALL_DEFINE4(reboot, int, magic1, int, magic2, unsigned int, cmd,", "#ifdef CONFIG_KSU\nextern int ksu_handle_sys_reboot(int magic1, int, magic2, unsigned int cmd, void __user **arg);\n#endif", before=True)
+          patch_file("kernel/reboot.c", "ksu_handle_sys_reboot", "SYSCALL_DEFINE4(reboot, int, magic1, int, magic2, unsigned int, cmd,", "#ifdef CONFIG_KSU\nextern int ksu_handle_sys_reboot(int magic1, int magic2, unsigned int cmd, void __user **arg);\n#endif", before=True)
           patch_file("kernel/reboot.c", "ksu_handle_sys_reboot(magic1", "SYSCALL_DEFINE4(reboot, int, magic1, int, magic2, unsigned int, cmd,\n\t\tvoid __user *, arg)\n{", "#ifdef CONFIG_KSU\n\tksu_handle_sys_reboot(magic1, magic2, cmd, &arg);\n#endif", before=False)
           print("All 6 KernelSU-Next manual hooks injected!")
           EOF
