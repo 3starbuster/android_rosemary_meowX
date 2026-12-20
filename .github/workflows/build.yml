@@ -5,6 +5,9 @@ on:
     branches: [ '13.0' ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -123,7 +126,9 @@ jobs:
           echo 'CONFIG_CRYPTO_AES_ARM64_CE_BLK=y' >> "$DEFCONFIG"
           echo 'CONFIG_CRYPTO_GHASH_ARM64_CE=y' >> "$DEFCONFIG"
 
-      - name: Compile Vanguard-X-Gaming-v3 with Neutron Clang 18
+      - name: Compile & Publish Vanguard-X-Gaming-v3 Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           export PATH="$PWD/clang/bin:/usr/bin:$PATH"
           export LD_LIBRARY_PATH="$PWD/clang/lib64:$LD_LIBRARY_PATH"
@@ -133,8 +138,4 @@ jobs:
           export KBUILD_BUILD_HOST="meowX-Base-agostino64"
           make O=out ARCH=arm64 rosemary_defconfig
           make -j$(nproc --all) O=out ARCH=arm64 CC="clang --target=aarch64-linux-gnu --prefix=/usr/bin/aarch64-linux-gnu-" HOSTCC=gcc HOSTCXX=g++ HOSTCFLAGS="-fcommon -Wno-deprecated-declarations" KCFLAGS="-Wno-error -Wno-implicit-function-declaration -Wno-int-conversion -Wno-incompatible-function-pointer-types -Wno-incompatible-pointer-types" CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip
-
-      - name: Upload Vanguard-X-Gaming-v3 Image.gz-dtb Artifact
-        uses: actions/upload-artifact@v4
-        env:
-        
+          
