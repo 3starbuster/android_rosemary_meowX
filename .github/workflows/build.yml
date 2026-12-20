@@ -10,9 +10,9 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     steps:
-      - name: Checkout meowX Source (13.0 R-Vendor Base)
+      - name: Checkout meowX Source
         uses: actions/checkout@v4
         with:
           ref: '13.0'
@@ -22,22 +22,22 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y bc bison build-essential ccache curl \
             flex git libelf-dev libssl-dev python3 python-is-python3 \
-            unzip zip wget zstd binutils-aarch64-linux-gnu \
-            binutils-arm-linux-gnueabi gcc-aarch64-linux-gnu \
-            gcc-arm-linux-gnueabi
+            unzip zip wget zstd libtinfo5 libncurses5 \
+            binutils-aarch64-linux-gnu binutils-arm-linux-gnueabi \
+            gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
 
-      - name: Download Neutron Clang 18
+      - name: Download AOSP Clang 14.0.6 (r450784d)
         run: |
           mkdir -p clang && cd clang
-          D="github"
+          D="android.googlesource"
           T="com"
-          R="Neutron-Toolchains/clang-build-catalogue/releases/download"
-          F="05012024/neutron-clang-05012024.tar.zst"
-          curl -fLO "https://${D}.${T}/${R}/${F}"
-          tar --use-compress-program=unzstd -xf neutron-clang-05012024.tar.zst
-          rm -f neutron-clang-05012024.tar.zst
+          R="platform/prebuilts/clang/host/linux-x86/+archive/refs/heads"
+          F="android13-release/clang-r450784d.tar.gz"
+          curl -fLSs "https://${D}.${T}/${R}/${F}" -o clang.tar.gz
+          tar -xzf clang.tar.gz
+          rm -f clang.tar.gz
 
-      - name: Integrate Latest KernelSU-Next & Apply 4.14 Manual Hooks
+      - name: Integrate KernelSU-Next & 4.14 Hooks
         run: |
           D="raw.githubusercontent"
           T="com"
@@ -67,7 +67,7 @@ jobs:
           patch_file("fs/stat.c", "ksu_handle_stat(&dfd", "if ((flags & ~(AT_SYMLINK_NOFOLLOW | AT_NO_AUTOMOUNT |", "#ifdef CONFIG_KSU\n\tksu_handle_stat(&dfd, &filename, &flags);\n#endif", before=True)
           patch_file("drivers/input/input.c", "ksu_handle_input_handle_event", "static void input_handle_event(struct input_dev *dev,", "#ifdef CONFIG_KSU\nextern bool ksu_input_hook __read_mostly;\nextern int ksu_handle_input_handle_event(unsigned int *type, unsigned int *code, int *value);\n#endif", before=True)
           patch_file("drivers/input/input.c", "ksu_handle_input_handle_event(&type", "int disposition = input_get_disposition(dev, type, code, &value);", "#ifdef CONFIG_KSU\n\tif (unlikely(ksu_input_hook))\n\t\tksu_handle_input_handle_event(&type, &code, &value);\n#endif", before=True)
-          patch_file("kernel/reboot.c", "ksu_handle_sys_reboot", "SYSCALL_DEFINE4(reboot, int, magic1, int, magic2, unsigned int, cmd,", "#ifdef CONFIG_KSU\nextern int ksu_handle_sys_reboot(int magic1, int magic2, unsigned int cmd, void __user **arg);\n#endif", before=True)
+          patch_file("kernel/reboot.c", "ksu_handle_sys_reboot", "SYSCALL_DEFINE4(reboot, int, magic1, int, magic2, unsigned int, cmd,", "#ifdef CONFIG_KSU\nextern int ksu_handle_sys_reboot(int magic1, int, magic2, unsigned int cmd, void __user **arg);\n#endif", before=True)
           patch_file("kernel/reboot.c", "ksu_handle_sys_reboot(magic1", "SYSCALL_DEFINE4(reboot, int, magic1, int, magic2, unsigned int, cmd,\n\t\tvoid __user *, arg)\n{", "#ifdef CONFIG_KSU\n\tksu_handle_sys_reboot(magic1, magic2, cmd, &arg);\n#endif", before=False)
           print("All 6 KernelSU-Next manual hooks injected!")
           EOF
@@ -131,7 +131,7 @@ jobs:
           echo 'CONFIG_CRYPTO_AES_ARM64_CE_BLK=y' >> "$DEFCONFIG"
           echo 'CONFIG_CRYPTO_GHASH_ARM64_CE=y' >> "$DEFCONFIG"
 
-      - name: Compile & Publish Vanguard-X-Gaming-v3 Release
+      - name: Compile & Publish Vanguard-X-Gaming-v3
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -142,12 +142,14 @@ jobs:
           export KBUILD_BUILD_USER="BuSter"
           export KBUILD_BUILD_HOST="meowX-Base-agostino64"
           make O=out ARCH=arm64 rosemary_defconfig
-          set -o pipefail
           make -j$(nproc --all) O=out ARCH=arm64 \
             CC="clang --target=aarch64-linux-gnu --prefix=/usr/bin/aarch64-linux-gnu-" \
             HOSTCC=gcc HOSTCXX=g++ \
             HOSTCFLAGS="-fcommon -Wno-deprecated-declarations" \
-            KCFLAGS="-Wno-error -Wno-implicit-function-declaration -Wno-int-conversion -Wno-incompatible-function-pointer-types -Wno-incompatible-pointer-types" \
+            KCFLAGS="-Wno-error" \
             CLANG_TRIPLE=aarch64-linux-gnu- \
             CROSS_COMPILE=aarch64-linux-gnu- \
+            CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
+            LD=ld.lld AR=llvm-ar NM=llvm-nm \
+            OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip
           
