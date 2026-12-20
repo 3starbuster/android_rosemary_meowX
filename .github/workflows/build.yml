@@ -39,7 +39,7 @@ jobs:
           D="raw.githubusercontent"
           T="com"
           P="KernelSU-Next/KernelSU-Next/v3.4.2/kernel/setup.sh"
-          curl -LSs "https://${D}.${T}/${P}" | bash -s legacy
+          curl -LSs "https://${D}.${T}/${P}" | bash -s v3.4.2-legacy
           python3 - << 'EOF'
           def p(f, m, t, i, b=True):
               s = open(f).read()
