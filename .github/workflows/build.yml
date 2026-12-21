@@ -34,13 +34,14 @@ jobs:
           curl -fLSs "https://${D}.${T}/${R}/${F}" -o clang.tar.gz
           tar -xzf clang.tar.gz && rm -f clang.tar.gz
 
-      - name: Integrate KernelSU-Next v3.4.2 & 4.14 Hooks
+      - name: Integrate KernelSU-Next Legacy & 4.14 Hooks
         run: |
           G="github"
           T="com"
           P="KernelSU-Next/KernelSU-Next"
-          git clone --depth=1 --branch v3.4.2 "https://${G}.${T}/${P}" KernelSU-Next
+          git clone --depth=1 --branch legacy "https://${G}.${T}/${P}" KernelSU-Next
           ln -sf "$PWD/KernelSU-Next/kernel" "$PWD/drivers/kernelsu"
+          sed -i 's/KSU_NEXT_API_VERSION := 6/KSU_NEXT_API_VERSION := 7/g; s/API_VERSION := 6/API_VERSION := 7/g' KernelSU-Next/kernel/Makefile KernelSU-Next/kernel/Kbuild 2>/dev/null || true
           grep -q "kernelsu/Kconfig" drivers/Kconfig || sed -i 's|endmenu|source "drivers/kernelsu/Kconfig"\nendmenu|' drivers/Kconfig
           grep -q "CONFIG_KSU" drivers/Makefile || echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
           python3 - << 'EOF'
