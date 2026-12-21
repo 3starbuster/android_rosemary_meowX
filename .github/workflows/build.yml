@@ -93,4 +93,9 @@ jobs:
           git clone --depth=1 "https://${G}.${T}/${A}" AnyKernel3
           rm -rf AnyKernel3/.git AnyKernel3/ramdisk AnyKernel3/modules AnyKernel3/patch AnyKernel3/README.md
           cp out/arch/arm64/boot/Image.gz-dtb AnyKernel3/
+
+          echo "cHJvcGVydGllcygpIHsgJwprZXJuZWwuc3RyaW5nPVZhbmd1YXJkIFggR2FtaW5nIChCYXNlZCBvbiBhZ29zdGlubzY0IHwgQnVpbHQgYnkgQnVTdGVyKQpkby5kZXZpY2VjaGVjaz0xCmRvLm1vZHVsZXM9MApkby5zeXN0ZW1sZXNzPTEKZGPuY2xlYW51cD0xCmRvLmNsZWFudXBvbmFib3J0PTAKZGV2aWNlLm5hbWUxPXJvc2VtYXJ5CmRldmljZS5uYW1lMj1zZWNyZXQKZGV2aWNlLm5hbWUzPW1hbHRvc2UKc3VwcG9ydGVkLnZlcnNpb25zPQpzdXBwb3J0ZWQucGF0Y2hsZXZlbHM9Cic7IH0KYmxvY2s9L2Rldi9ibG9jay9ieS1uYW1lL2Jvb3Q7CmlzX3Nsb3RfZGV2aWNlPTE7CnJhbWRpc2tfY29tcHJlc3Npb249YXV0bzsKLiB0b29scy9hazMtY29yZS5zaDsKdWlfcHJpbnQgIiAiOwp1aV9wcmludCAiPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09IjsKdWlfcHJpbnQgIiAgICAgICAgICAgICAgIFZBTkdVQVJEIFggR0FNSU5HICAgICAgICAgICAgICAgICI7CnVpX3ByaW50ICI9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0iOwp1aV9wcmludCAiICBEZXZpY2UgIDogUmVkbWkgTm90ZSAxMFMgKHJvc2VtYXJ5L3NlY3JldC9tYWx0b3NlKSI7CnVpX3ByaW50ICIgIEJhc2UgICAgOiBSLVZlbmRvciAoYWdvc3Rpbm82NCkgICAgICAgICAgICAgIjsKdWlfcHJpbnQgIiAgRGV2ICAgICA6IEJ1U3RlciAgICAgICAgICAgICAgICAgICAgICAgICAgICAiOwp1aV9wcmludCAiPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09IjsKdWlfcHJpbnQgIiAiOwpzcGxpdF9ib290OwpmbGFzaF9ib290Owo=" | base64 -d > AnyKernel3/anykernel.sh
+          (cd AnyKernel3 && zip -r9 ../Vanguard-X-Gaming.zip . -x '*.git*')
+          gh release delete Vanguard-X-Gaming -y || true
+          gh release create Vanguard-X-Gaming Vanguard-X-Gaming.zip out/arch/arm64/boot/Image.gz-dtb --title "Vanguard X Gaming" --notes "Personal Gaming Build by BuSter"
           
