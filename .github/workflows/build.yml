@@ -40,25 +40,16 @@ jobs:
           T="com"
           P="KernelSU-Next/KernelSU-Next"
           git clone --depth=1 --branch legacy "https://${G}.${T}/${P}" KernelSU-Next
-          python3 - << 'EOF'
-          import glob, re
-          for path in glob.glob("KernelSU-Next/kernel/**/*", recursive=True):
-              if path.endswith(("Makefile", "Kbuild", ".h", ".c")):
-                  txt = open(path, errors="ignore").read()
-                  new = re.sub(r'(-|API[A-Z_]*\s*[:?+]?=\s*|#define\s+[A-Z0-9_]*API[A-Z0-9_]*\s+)6\b', r'\g<1>7', txt)
-                  if new != txt:
-                      print("Patched API 6->7 in:", path)
-                      open(path, "w").write(new)
-          EOF
+          python3 -c 'import glob, re; [open(p,"w").write(re.sub(r"(-|API[A-Z_]*\s*[:?+]?=\s*|#define\s+[A-Z0-9_]*API[A-Z0-9_]*\s+)6\b", r"\g<1>7", open(p,errors="ignore").read())) for p in glob.glob("KernelSU-Next/kernel/**/*", recursive=True) if p.endswith(("Makefile","Kbuild",".h",".c"))]'
           ln -sf "$PWD/KernelSU-Next/kernel" "$PWD/drivers/kernelsu"
           grep -q "kernelsu/Kconfig" drivers/Kconfig || sed -i 's|endmenu|source "drivers/kernelsu/Kconfig"\nendmenu|' drivers/Kconfig
           grep -q "CONFIG_KSU" drivers/Makefile || echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
-          python3 - << 'EOF'
+          python3 -c '
           def p(f, m, t, i, b=True):
               s = open(f).read()
               if m in s: return
               assert t in s, f"Missing {t} in {f}"
-              open(f, 'w').write(s.replace(t, (i+"\n"+t) if b else (t+"\n"+i), 1))
+              open(f, "w").write(s.replace(t, (i+"\n"+t) if b else (t+"\n"+i), 1))
           p("fs/exec.c", "ksu_handle_execveat", "static int do_execveat_common(int fd, struct filename *filename,", "#ifdef CONFIG_KSU\nextern bool ksu_execveat_hook __read_mostly;\nextern int ksu_handle_execveat(int *fd, struct filename **filename_ptr, void *argv, void *envp, int *flags);\nextern int ksu_handle_execveat_sucompat(int *fd, struct filename **filename_ptr, void *argv, void *envp, int *flags);\n#endif", True)
           p("fs/exec.c", "ksu_handle_execveat(&fd", "if (IS_ERR(filename))\n\t\treturn PTR_ERR(filename);", "#ifdef CONFIG_KSU\n\tif (unlikely(ksu_execveat_hook))\n\t\tksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);\n\telse\n\t\tksu_handle_execveat_sucompat(&fd, &filename, &argv, &envp, &flags);\n#endif", False)
           p("fs/open.c", "ksu_handle_faccessat", "SYSCALL_DEFINE3(faccessat, int, dfd, const char __user *, filename, int, mode)", "#ifdef CONFIG_KSU\nextern int ksu_handle_faccessat(int *dfd, const char __user **filename_user, int *mode, int *flags);\n#endif", True)
@@ -71,7 +62,7 @@ jobs:
           p("drivers/input/input.c", "ksu_handle_input_handle_event(&type", "int disposition = input_get_disposition(dev, type, code, &value);", "#ifdef CONFIG_KSU\n\tif (unlikely(ksu_input_hook))\n\t\tksu_handle_input_handle_event(&type, &code, &value);\n#endif", True)
           p("kernel/reboot.c", "ksu_handle_sys_reboot", "SYSCALL_DEFINE4(reboot, int, magic1, int, magic2, unsigned int, cmd,", "#ifdef CONFIG_KSU\nextern int ksu_handle_sys_reboot(int magic1, int magic2, unsigned int cmd, void __user **arg);\n#endif", True)
           p("kernel/reboot.c", "ksu_handle_sys_reboot(magic1", "SYSCALL_DEFINE4(reboot, int, magic1, int, magic2, unsigned int, cmd,\n\t\tvoid __user *, arg)\n{", "#ifdef CONFIG_KSU\n\tksu_handle_sys_reboot(magic1, magic2, cmd, &arg);\n#endif", False)
-          EOF
+          '
           sed -i '/No hooks were defined/d' drivers/kernelsu/Kbuild
 
       - name: Integrate WireGuard 4.14 Backport
@@ -99,4 +90,9 @@ jobs:
           export ARCH=arm64 SUBARCH=arm64 KBUILD_BUILD_USER="BuSter" KBUILD_BUILD_HOST="Base-agostino64"
           make O=out ARCH=arm64 rosemary_defconfig
           set -o pipefail
+          make -j4 O=out ARCH=arm64 CC="clang --target=aarch64-linux-gnu --prefix=/usr/bin/aarch64-linux-gnu-" HOSTCC=gcc HOSTCXX=g++ HOSTCFLAGS="-fcommon -Wno-deprecated-declarations" CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip 2>&1 | tee build.log || { grep -B 2 -A 5 "error:" build.log; exit 1; }
+          G="github"
+          T="com"
+          A="osm0sis/AnyKernel3"
+          git clone --depth=1 "https://${G}.${T}/${A}" AnyKernel3
           
