@@ -31,7 +31,7 @@ jobs:
           T="com"
           R="platform/prebuilts/clang/host/linux-x86/+archive/refs/heads"
           F="android12-release/clang-r416183b.tar.gz"
-          curl -fLSs "https://${D}.${T}/${R}/${F}" -o clang.tar.gz
+          curl -fLSs --retry 5 --retry-delay 5 --retry-all-errors "https://${D}.${T}/${R}/${F}" -o clang.tar.gz
           tar -xzf clang.tar.gz && rm -f clang.tar.gz
 
       - name: Integrate KernelSU-Next Legacy & 4.14 Hooks
