@@ -38,9 +38,8 @@ jobs:
         run: |
           D="raw.githubusercontent"
           T="com"
-          P="KernelSU-Next/KernelSU-Next/v3.4.0-legacy/kernel/setup.sh"
-          curl -LSs --retry 5 --retry-delay 5 "https://${D}.${T}/${P}" | bash -s v3.4.0-legacy
-          python3 -c 'import glob, re; [open(p,"w").write(re.sub(r"(#define\s+[A-Z0-9_]*API[A-Z0-9_]*\s+)6\b", r"\g<1>7", open(p,errors="ignore").read())) for p in glob.glob("KernelSU-Next/kernel/**/*.h", recursive=True)]'
+          P="KernelSU-Next/KernelSU-Next/next/kernel/setup.sh"
+          curl -LSs --retry 5 --retry-delay 5 "https://${D}.${T}/${P}" | bash -s legacy
           python3 -c '
           def p(f, m, t, i, b=True):
               s = open(f).read()
@@ -57,8 +56,8 @@ jobs:
           p("fs/stat.c", "ksu_handle_stat(&dfd", "if ((flags & ~(AT_SYMLINK_NOFOLLOW | AT_NO_AUTOMOUNT |", "#ifdef CONFIG_KSU\n\tksu_handle_stat(&dfd, &filename, &flags);\n#endif", True)
           p("drivers/input/input.c", "ksu_handle_input_handle_event", "static void input_handle_event(struct input_dev *dev,", "#ifdef CONFIG_KSU\nextern bool ksu_input_hook __read_mostly;\nextern int ksu_handle_input_handle_event(unsigned int *type, unsigned int *code, int *value);\n#endif", True)
           p("drivers/input/input.c", "ksu_handle_input_handle_event(&type", "int disposition = input_get_disposition(dev, type, code, &value);", "#ifdef CONFIG_KSU\n\tif (unlikely(ksu_input_hook))\n\t\tksu_handle_input_handle_event(&type, &code, &value);\n#endif", True)
-          p("kernel/reboot.c", "ksu_handle_sys_reboot", "SYSCALL_DEFINE4(reboot, int, magic1, int, magic2, unsigned int, cmd,", "#ifdef CONFIG_KSU\nextern int ksu_handle_sys_reboot(int magic1, int, magic2, unsigned int cmd, void __user **arg);\n#endif", True)
-          p("kernel/reboot.c", "ksu_handle_sys_reboot(magic1", "SYSCALL_DEFINE4(reboot, int, magic1, int, magic2, unsigned int, cmd,\n\t\tvoid __user *, arg)\n{", "#ifdef CONFIG_KSU\n\tksu_handle_sys_reboot(magic1, magic2, cmd, &arg);\n#endif", False)
+          p("kernel/reboot.c", "ksu_handle_sys_reboot", "SYSCALL_DEFINE4(reboot, int, magic1, int, magic2, unsigned int, cmd,", "#ifdef CONFIG_KSU\nextern int ksu_handle_sys_reboot(int magic1, int magic2, unsigned int cmd, void __user **arg, bool *reply);\n#endif", True)
+          p("kernel/reboot.c", "ksu_handle_sys_reboot(magic1", "SYSCALL_DEFINE4(reboot, int, magic1, int, magic2, unsigned int, cmd,\n\t\tvoid __user *, arg)\n{", "#ifdef CONFIG_KSU\n\tbool ksu_reboot_reply = false;\n\tksu_handle_sys_reboot(magic1, magic2, cmd, &arg, &ksu_reboot_reply);\n#endif", False)
           '
           sed -i '/No hooks were defined/d' drivers/kernelsu/Kbuild
 
