@@ -40,8 +40,8 @@ jobs:
           T="com"
           P="KernelSU-Next/KernelSU-Next"
           git clone --depth=1 --branch legacy "https://${G}.${T}/${P}" KernelSU-Next
+          find KernelSU-Next/kernel -type f \( -name "*.h" -o -name "*.c" -o -name "Makefile" -o -name "Kbuild" \) -exec sed -i -E 's/(KSU(_NEXT)?_API_VERSION[[:space:]]+(:=|=)?[[:space:]]*)6\b/\17/g' {} +
           ln -sf "$PWD/KernelSU-Next/kernel" "$PWD/drivers/kernelsu"
-          sed -i 's/KSU_NEXT_API_VERSION := 6/KSU_NEXT_API_VERSION := 7/g; s/API_VERSION := 6/API_VERSION := 7/g' KernelSU-Next/kernel/Makefile KernelSU-Next/kernel/Kbuild 2>/dev/null || true
           grep -q "kernelsu/Kconfig" drivers/Kconfig || sed -i 's|endmenu|source "drivers/kernelsu/Kconfig"\nendmenu|' drivers/Kconfig
           grep -q "CONFIG_KSU" drivers/Makefile || echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
           python3 - << 'EOF'
