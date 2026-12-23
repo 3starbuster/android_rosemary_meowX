@@ -74,6 +74,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          DTS="arch/arm64/boot/dts/mediatek/mt6785.dts"
+          if [ -f "$DTS" ] && ! grep -q "mitigations=off" "$DTS"; then
+            sed -i 's/\(bootargs = "[^"]*\)"/\1 mitigations=off"/' "$DTS"
+          fi
+          grep -n "bootargs" "$DTS" || true
           sed -i 's/\$LINUX_COMPILE_BY@\$LINUX_COMPILE_HOST/\$LINUX_COMPILE_BY | \$LINUX_COMPILE_HOST/g' scripts/mkcompile_h
           sed -i 's/default_compressor = "lzo"/default_compressor = "zstd"/g; s/default_compressor = "lz4"/default_compressor = "zstd"/g' drivers/block/zram/zram_drv.c
           sed -i 's/default "bic"/default "bbr"/g; s/default "cubic"/default "bbr"/g' net/ipv4/Kconfig
@@ -83,9 +88,9 @@ jobs:
           printf '%s\n' 'CONFIG_MODULE_SIG=n' 'CONFIG_SYSTEM_TRUSTED_KEYS=""' 'CONFIG_CC_STACKPROTECTOR_STRONG=y' 'CONFIG_KSU=y' 'CONFIG_KSU_MANUAL_HOOK=y' 'CONFIG_CPU_FREQ_GOV_CONSERVATIVE=y' 'CONFIG_CPU_FREQ_GOV_SCHEDUTIL=y' 'CONFIG_CPU_FREQ_GOV_PERFORMANCE=y' '# CONFIG_CPU_FREQ_GOV_POWERSAVE is not set' '# CONFIG_CPU_FREQ_GOV_USERSPACE is not set' '# CONFIG_CPU_FREQ_GOV_ONDEMAND is not set' 'CONFIG_CPU_INPUT_BOOST=y' 'CONFIG_SCHED_AUTOGROUP=y' 'CONFIG_WQ_POWER_EFFICIENT_DEFAULT=n' 'CONFIG_IOSCHED_DEADLINE=y' 'CONFIG_IOSCHED_NOOP=y' 'CONFIG_DEFAULT_DEADLINE=y' 'CONFIG_DEFAULT_IOSCHED="deadline"' '# CONFIG_IOSCHED_CFQ is not set' 'CONFIG_F2FS_FS_COMPRESSION=y' '# CONFIG_F2FS_FS_LZ4 is not set' 'CONFIG_F2FS_FS_ZSTD=y' 'CONFIG_EXFAT_FS=y' 'CONFIG_WIREGUARD=y' 'CONFIG_TCP_CONG_ADVANCED=y' 'CONFIG_TCP_CONG_BBR=y' '# CONFIG_TCP_CONG_CUBIC is not set' '# CONFIG_TCP_CONG_BIC is not set' '# CONFIG_TCP_CONG_WESTWOOD is not set' '# CONFIG_TCP_CONG_HTCP is not set' 'CONFIG_NET_SCH_FQ=y' 'CONFIG_NET_SCH_FQ_CODEL=y' 'CONFIG_DEFAULT_BBR=y' 'CONFIG_DEFAULT_TCP_CONG="bbr"' 'CONFIG_DEFAULT_FQ=y' 'CONFIG_DEFAULT_NET_SCH="fq"' 'CONFIG_NETFILTER_XT_TARGET_HL=y' 'CONFIG_IP_NF_TARGET_TTL=y' 'CONFIG_HZ_1000=y' 'CONFIG_PREEMPT=y' 'CONFIG_ZSMALLOC=y' 'CONFIG_CRYPTO_ZSTD=y' 'CONFIG_ZSTD_COMPRESS=y' 'CONFIG_ZSTD_DECOMPRESS=y' 'CONFIG_ZRAM_DEF_COMP_ZSTD=y' 'CONFIG_ZRAM_DEF_COMP="zstd"' 'CONFIG_FUSE_FS=y' 'CONFIG_ARM64_CRYPTO=y' 'CONFIG_CRYPTO_SHA256_ARM64=y' 'CONFIG_CRYPTO_SHA2_ARM64_CE=y' 'CONFIG_CRYPTO_AES_ARM64_CE=y' 'CONFIG_CRYPTO_AES_ARM64_CE_CCM=y' 'CONFIG_CRYPTO_AES_ARM64_CE_BLK=y' 'CONFIG_CRYPTO_GHASH_ARM64_CE=y' >> "$DC"
           export PATH="$PWD/clang/bin:/usr/bin:$PATH"
           export LD_LIBRARY_PATH="$PWD/clang/lib64:$LD_LIBRARY_PATH"
-          export ARCH=arm64 SUBARCH=arm64 KBUILD_BUILD_USER="BuSter" KBUILD_BUILD_HOST="Base-agostino64"
+          export ARCH=arm64 SUBARCH=arm64 KBUILD_BUILD_USER="BuSter_base" KBUILD_BUILD_HOST="agostino64"
           make O=out ARCH=arm64 rosemary_defconfig
           set -o pipefail
           make -j4 O=out ARCH=arm64 CC="clang --target=aarch64-linux-gnu --prefix=/usr/bin/aarch64-linux-gnu-" KCFLAGS="-march=armv8.2-a+crypto+dotprod -mtune=cortex-a76" HOSTCC=gcc HOSTCXX=g++ HOSTCFLAGS="-fcommon -Wno-deprecated-declarations" CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip 2>&1 | tee build.log || { grep -B 2 -A 5 "error:" build.log; exit 1; }
           gh release delete Vanguard-X-Gaming -y || true
-          gh release create Vanguard-X-Gaming out/arch/arm64/boot/Image.gz-dtb --title "Vanguard X Gaming" --notes "VINTF-Clean Cortex-A76 Tuned Vanguard X Gaming Image.gz-dtb by BuSter"
+          gh release create Vanguard-X-Gaming out/arch/arm64/boot/Image.gz-dtb --title "Vanguard X Gaming" --notes "VINTF-Clean Cortex-A76 Tuned Vanguard X Gaming Image.gz-dtb (BuSter_base@agostino64)"
