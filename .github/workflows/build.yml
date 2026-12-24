@@ -34,18 +34,15 @@ jobs:
           curl -fLSs --retry 5 --retry-delay 5 --retry-all-errors "https://${D}.${T}/${R}/${F}" -o clang.tar.gz
           tar -xzf clang.tar.gz && rm -f clang.tar.gz
 
-      - name: Integrate Official GitHub Release KernelSU-Next Legacy & 4.14 Hooks
+      - name: Integrate KernelSU-Next v3.4.2-legacy (API 5) & 4.14 Hooks
         run: |
-          A="api.github"
           D="raw.githubusercontent"
           T="com"
-          TAG=$(curl -fsSL "https://${A}.${T}/repos/KernelSU-Next/KernelSU-Next/releases" | grep -oE '"tag_name":\s*"[^"]+-legacy"' | head -n1 | cut -d'"' -f4)
-          [ -z "$TAG" ] && TAG="v3.4.2-legacy"
-          BASE_TAG="${TAG%-legacy}"
-          echo "Using official KernelSU-Next release: $TAG ($BASE_TAG)"
           curl -LSs --retry 5 --retry-delay 5 "https://${D}.${T}/KernelSU-Next/KernelSU-Next/legacy/kernel/setup.sh" | bash -s legacy
-          git -C KernelSU-Next fetch --depth=1 origin "refs/tags/${BASE_TAG}:refs/tags/${BASE_TAG}"
-          git -C KernelSU-Next checkout "$BASE_TAG"
+          git -C KernelSU-Next fetch --depth=30 origin legacy
+          KSU_COMMIT=$(git -C KernelSU-Next log -n 1 --before="2026-12-24 00:00:00 UTC" --format=%H)
+          echo "Checking out v3.4.2-legacy API 5 commit: $KSU_COMMIT"
+          git -C KernelSU-Next checkout "$KSU_COMMIT"
           python3 -c '
           def p(f, m, t, i, b=True):
               s = open(f).read()
