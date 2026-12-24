@@ -77,7 +77,6 @@ jobs:
         run: |
           sed -i 's/default_compressor = "lzo"/default_compressor = "zstd"/g; s/default_compressor = "lz4"/default_compressor = "zstd"/g' drivers/block/zram/zram_drv.c
           sed -i 's/default "bic"/default "bbr"/g; s/default "cubic"/default "bbr"/g' net/ipv4/Kconfig
-          sed -i 's/CC_VERSION_TEXT=.*/CC_VERSION_TEXT="AOSP Clang 12.0.5 + LLD"/g' scripts/mkcompile_h
           DC="arch/arm64/configs/rosemary_defconfig"
           sed -i 's/CONFIG_LOCALVERSION_AUTO=y/CONFIG_LOCALVERSION_AUTO=n/g; s/CONFIG_LOCALVERSION="-meowX"/CONFIG_LOCALVERSION="-Vanguard-X-Gaming"/g; s/# CONFIG_CRYPTO_HW is not set/CONFIG_CRYPTO_HW=y/g; s/CONFIG_DEFAULT_CUBIC=y/# CONFIG_DEFAULT_CUBIC is not set/g; s/CONFIG_DEFAULT_BIC=y/# CONFIG_DEFAULT_BIC is not set/g; s/CONFIG_TCP_CONG_CUBIC=y/# CONFIG_TCP_CONG_CUBIC is not set/g; s/CONFIG_TCP_CONG_BIC=y/# CONFIG_TCP_CONG_BIC is not set/g; s/CONFIG_DEFAULT_TCP_CONG="bic"/CONFIG_DEFAULT_TCP_CONG="bbr"/g; s/CONFIG_DEFAULT_TCP_CONG="cubic"/CONFIG_DEFAULT_TCP_CONG="bbr"/g; s/CONFIG_ZRAM_DEF_COMP_LZ4=y/# CONFIG_ZRAM_DEF_COMP_LZ4 is not set/g; s/CONFIG_ZRAM_DEF_COMP="lz4"/CONFIG_ZRAM_DEF_COMP="zstd"/g; s/CONFIG_CMDLINE_FROM_BOOTLOADER=y/# CONFIG_CMDLINE_FROM_BOOTLOADER is not set/g; s/# CONFIG_CMDLINE_EXTEND is not set/CONFIG_CMDLINE_EXTEND=y/g' "$DC"
           grep -iE "^config CPU_FREQ_GOV_PERFX" drivers/cpufreq/Kconfig | awk '{print "CONFIG_"$2"=y"}' >> "$DC"
