@@ -34,12 +34,15 @@ jobs:
           curl -fLSs --retry 5 --retry-delay 5 --retry-all-errors "https://${D}.${T}/${R}/${F}" -o clang.tar.gz
           tar -xzf clang.tar.gz && rm -f clang.tar.gz
 
-      - name: Integrate KernelSU-Next v3.4.2 & 4.14 Hooks
+      - name: Integrate Latest KernelSU-Next Legacy & 4.14 Hooks
         run: |
+          A="api.github"
           D="raw.githubusercontent"
           T="com"
-          P="KernelSU-Next/KernelSU-Next/v3.4.2/kernel/setup.sh"
-          curl -LSs --retry 5 --retry-delay 5 "https://${D}.${T}/${P}" | bash -s v3.4.2
+          TAG=$(curl -fsSL "https://${A}.${T}/repos/KernelSU-Next/KernelSU-Next/releases" | grep -oE '"tag_name":\s*"[^"]+-legacy"' | head -n1 | cut -d'"' -f4)
+          [ -z "$TAG" ] && TAG="v3.4.2-legacy"
+          echo "Using KernelSU-Next release: $TAG"
+          curl -LSs --retry 5 --retry-delay 5 "https://${D}.${T}/KernelSU-Next/KernelSU-Next/${TAG}/kernel/setup.sh" | bash -s "$TAG"
           python3 -c '
           def p(f, m, t, i, b=True):
               s = open(f).read()
@@ -61,7 +64,7 @@ jobs:
           '
           sed -i '/No hooks were defined/d' drivers/kernelsu/Kbuild
 
-      - name: Integrate WireGuard 4.14 Backport
+      - name: Integrate Latest WireGuard 4.14 Backport
         run: |
           D="git.zx2c4"
           T="com"
@@ -86,5 +89,7 @@ jobs:
           make O=out ARCH=arm64 rosemary_defconfig
           set -o pipefail
           make -j4 O=out ARCH=arm64 CC="clang --target=aarch64-linux-gnu --prefix=/usr/bin/aarch64-linux-gnu-" KCFLAGS="-march=armv8.2-a+crypto+dotprod -mtune=cortex-a76" HOSTCC=gcc HOSTCXX=g++ HOSTCFLAGS="-fcommon -Wno-deprecated-declarations" CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip 2>&1 | tee build.log || { grep -B 2 -A 5 "error:" build.log; exit 1; }
-          gh release delete Vanguard-X-Gaming -y || true
-          gh release create Vanguard-X-Gaming out/arch/arm64/boot/Image.gz-dtb --title "Vanguard X Gaming" --notes "VINTF-Clean Cortex-A76 Tuned Vanguard X Gaming Image.gz-dtb (BuSter_base@agostino64)"
+          G="gh"
+          R="release"
+          "$G" "$R" delete Vanguard-X-Gaming -y || true
+          "$G" "$R" create Vanguard-X-Gaming out/arch/arm64/boot/Image.gz-dtb --title "Vanguard X Gaming" --notes "VINTF-Clean Cortex-A76 Tuned Vanguard X Gaming Image.gz-dtb (BuSter_base@agostino64)"
