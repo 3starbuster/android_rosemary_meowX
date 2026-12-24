@@ -60,7 +60,7 @@ jobs:
           p("kernel/reboot.c", "ksu_handle_sys_reboot(magic1", "SYSCALL_DEFINE4(reboot, int, magic1, int, magic2, unsigned int, cmd,\n\t\tvoid __user *, arg)\n{", "#ifdef CONFIG_KSU\n\tbool ksu_reboot_reply = false;\n\tksu_handle_sys_reboot(magic1, magic2, cmd, &arg, &ksu_reboot_reply);\n#endif", False)
           '
           sed -i '/No hooks were defined/d' drivers/kernelsu/Kbuild
-          [ -f drivers/kernelsu/policy/uid_policy.c ] && sed -i '1i #include <linux/poll.h>' drivers/kernelsu/policy/uid_policy.c
+          [ -f drivers/kernelsu/policy/uid_policy.c ] && sed -i '1i #include <linux/poll.h>\n#include <uapi/linux/eventpoll.h>\ntypedef unsigned __bitwise __poll_t;' drivers/kernelsu/policy/uid_policy.c
 
       - name: Integrate WireGuard 4.14 Backport
         run: |
