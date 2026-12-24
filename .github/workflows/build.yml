@@ -41,10 +41,11 @@ jobs:
           T="com"
           TAG=$(curl -fsSL "https://${A}.${T}/repos/KernelSU-Next/KernelSU-Next/releases" | grep -oE '"tag_name":\s*"[^"]+-legacy"' | head -n1 | cut -d'"' -f4)
           [ -z "$TAG" ] && TAG="v3.4.2-legacy"
-          echo "Using official KernelSU-Next release tag: $TAG"
+          BASE_TAG="${TAG%-legacy}"
+          echo "Using official KernelSU-Next release: $TAG ($BASE_TAG)"
           curl -LSs --retry 5 --retry-delay 5 "https://${D}.${T}/KernelSU-Next/KernelSU-Next/legacy/kernel/setup.sh" | bash -s legacy
-          git -C KernelSU-Next fetch --tags --force
-          git -C KernelSU-Next checkout "$TAG"
+          git -C KernelSU-Next fetch --depth=1 origin "refs/tags/${BASE_TAG}:refs/tags/${BASE_TAG}"
+          git -C KernelSU-Next checkout "$BASE_TAG"
           python3 -c '
           def p(f, m, t, i, b=True):
               s = open(f).read()
