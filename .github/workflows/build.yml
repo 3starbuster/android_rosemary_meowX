@@ -92,9 +92,9 @@ jobs:
           CONFIG_CPU_FREQ_GOV_CONSERVATIVE=y
           CONFIG_CPU_FREQ_GOV_SCHEDUTIL=y
           CONFIG_CPU_FREQ_GOV_PERFORMANCE=y
-          # CONFIG_CPU_FREQ_GOV_POWERSAVE is not set
-          # CONFIG_CPU_FREQ_GOV_USERSPACE is not set
-          # CONFIG_CPU_FREQ_GOV_ONDEMAND is not set
+          CONFIG_CPU_FREQ_GOV_POWERSAVE=n
+          CONFIG_CPU_FREQ_GOV_USERSPACE=n
+          CONFIG_CPU_FREQ_GOV_ONDEMAND=n
           CONFIG_MTK_PERFMGR_TOUCH_BOOST=y
           CONFIG_MTK_IO_BOOST=y
           CONFIG_SCHED_AUTOGROUP=y
@@ -103,20 +103,21 @@ jobs:
           CONFIG_IOSCHED_NOOP=y
           CONFIG_DEFAULT_DEADLINE=y
           CONFIG_DEFAULT_IOSCHED="deadline"
-          # CONFIG_IOSCHED_CFQ is not set
+          CONFIG_IOSCHED_CFQ=n
           CONFIG_F2FS_FS_COMPRESSION=y
-          # CONFIG_F2FS_FS_LZ4 is not set
+          CONFIG_F2FS_FS_LZ4=n
           CONFIG_F2FS_FS_ZSTD=y
           CONFIG_EXFAT_FS=y
           CONFIG_WIREGUARD=y
           CONFIG_TCP_CONG_ADVANCED=y
           CONFIG_TCP_CONG_BBR=y
-          # CONFIG_TCP_CONG_CUBIC is not set
-          # CONFIG_TCP_CONG_BIC is not set
-          # CONFIG_TCP_CONG_WESTWOOD is not set
-          # CONFIG_TCP_CONG_HTCP is not set
+          CONFIG_TCP_CONG_CUBIC=n
+          CONFIG_TCP_CONG_BIC=n
+          CONFIG_TCP_CONG_WESTWOOD=n
+          CONFIG_TCP_CONG_HTCP=n
+          CONFIG_TCP_FASTOPEN=y
           CONFIG_NET_SCH_FQ=y
-          CONFIG_NET_SCH_FQ_CODEL=y
+          CONFIG_NET_SCH_FQ_CODEL=n
           CONFIG_DEFAULT_BBR=y
           CONFIG_DEFAULT_TCP_CONG="bbr"
           CONFIG_DEFAULT_FQ=y
@@ -125,6 +126,10 @@ jobs:
           CONFIG_IP_NF_TARGET_TTL=y
           CONFIG_HZ_1000=y
           CONFIG_PREEMPT=y
+          CONFIG_HIGH_RES_TIMERS=y
+          CONFIG_NO_HZ_IDLE=y
+          CONFIG_NO_HZ_FULL=n
+          CONFIG_INPUT_EVDEV=y
           CONFIG_ZSMALLOC=y
           CONFIG_CRYPTO_ZSTD=y
           CONFIG_ZSTD_COMPRESS=y
@@ -139,12 +144,13 @@ jobs:
           CONFIG_CRYPTO_AES_ARM64_CE_CCM=y
           CONFIG_CRYPTO_AES_ARM64_CE_BLK=y
           CONFIG_CRYPTO_GHASH_ARM64_CE=y
-          # CONFIG_AUDIT is not set
-          # CONFIG_SECURITY_SELINUX_AVC_STATS is not set
-          # CONFIG_DEBUG_LIST is not set
-          # CONFIG_SCHED_DEBUG is not set
-          # CONFIG_SCHED_INFO is not set
-          # CONFIG_MTK_UFS_BLOCK_IO_LOG is not set
+          CONFIG_PAGE_OWNER=n
+          CONFIG_AUDIT=n
+          CONFIG_SECURITY_SELINUX_AVC_STATS=n
+          CONFIG_DEBUG_LIST=n
+          CONFIG_SCHED_DEBUG=n
+          CONFIG_SCHED_INFO=n
+          CONFIG_MTK_UFS_BLOCK_IO_LOG=n
           EOF
           export PATH="$PWD/clang/bin:/usr/bin:$PATH"
           export LD_LIBRARY_PATH="$PWD/clang/lib64:$LD_LIBRARY_PATH"
